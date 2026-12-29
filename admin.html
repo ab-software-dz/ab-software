@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة التحكم وإدارة البرامج — AB SOFTWARE</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AB</span>
+        <span>AB SOFTWARE</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="programs.html">قائمة البرامج</a>
+        <a href="about.html">المطور والاتصال</a>
+        <a href="admin.html" class="active nav-admin">لوحة الإدارة</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">لوحة إدارة البرامج وروابط التحميل (مجانية 100%)</h1>
+        <p class="section-sub">أضف برنامجاً جديداً أو حدّث الإصدارات وروابط التحميل، ثم صدّر ملف <code>programs.json</code> لرفعه مجاناً على GitHub Pages أو Cloudflare Pages.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportJson()">↓ تصدير programs.json</button>
+        <button type="button" class="btn btn-teal btn-sm" onclick="exportJs()">↓ تصدير programs.js</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetDefaults()">↺ استعادة النسخة الأصلية</button>
+      </div>
+    </div>
+
+    <div id="status-msg"></div>
+
+    <div class="alert alert-info">
+      <strong>كيف تنشر التعديلات مجاناً لكل الزوار؟</strong>
+      1) عدّل البرامج أو أضف روابط التحميل هنا (يُحفظ فوراً كمعاينة محلية في متصفحك).
+      2) اضغط <strong>«تصدير programs.json»</strong> و<strong>«تصدير programs.js»</strong>.
+      3) استبدل الملفين داخل مجلد <code>data/</code> على GitHub أو Cloudflare Pages ليظهر التحديث فوراً للجميع بدون أي خادم مدفوع.
+    </div>
+
+    <!-- Program Form -->
+    <form class="card" id="prog-form" style="margin-bottom:24px;">
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="form-label">اختر برنامجاً للتعديل أو إضافة جديد</label>
+          <select id="sel-edit" class="select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">المعرّف (ID بالإنجليزية) *</label>
+          <input id="f-id" class="input" dir="ltr" required placeholder="orthocare-dz">
+        </div>
+        <div class="form-group">
+          <label class="form-label">اسم البرنامج *</label>
+          <input id="f-name" class="input" required placeholder="ORTHOCARE DZ">
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="form-label">التصنيف</label>
+          <input id="f-cat" class="input" placeholder="طبي / عيادات">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الإصدار</label>
+          <input id="f-ver" class="input" dir="ltr" placeholder="2.8.1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الحجم</label>
+          <input id="f-size" class="input" placeholder="40.6 MB">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">رابط التحميل المباشر (GitHub Releases / Google Drive / إلخ)</label>
+          <input id="f-url" class="input" dir="ltr" placeholder="https://github.com/.../Setup.exe">
+        </div>
+        <div class="form-group">
+          <label class="form-label">رابط نسخة الجهاز الفرعي Client (اختياري)</label>
+          <input id="f-client-url" class="input" dir="ltr" placeholder="https://github.com/.../Client_Setup.exe">
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="form-label">بصمة SHA-256 (اختياري)</label>
+          <input id="f-sha" class="input" dir="ltr" placeholder="SHA-256">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تاريخ الإصدار</label>
+          <input id="f-date" type="date" class="input" dir="ltr">
+        </div>
+        <div class="form-group">
+          <label class="form-label">لون الأيقونة</label>
+          <input id="f-accent" type="color" class="input" value="#0B7A75" style="height:44px;padding:4px;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">وصف قصير للبطاقة *</label>
+        <input id="f-summary" class="input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">الوصف التفصيلي (يظهر في صفحة البرنامج المستقلة)</label>
+        <textarea id="f-desc" class="textarea" rows="3"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">المميزات (ميزة في كل سطر)</label>
+          <textarea id="f-features" class="textarea" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">متطلبات التشغيل (سطر لكل بند)</label>
+          <textarea id="f-reqs" class="textarea" rows="4"></textarea>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">سجل التحديثات Changelog (سطر لكل إصدار)</label>
+        <textarea id="f-changelog" class="textarea" rows="3"></textarea>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="submit" class="btn btn-teal">حفظ التعديلات في المعاينة</button>
+        <button type="button" class="btn btn-danger" id="btn-del">حذف البرنامج</button>
+      </div>
+    </form>
+
+    <!-- Table -->
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:1.15rem;color:var(--navy);">البرامج المسجلة حالياً</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>البرنامج</th><th>المعرّف</th><th>الإصدار</th><th>رابط التحميل</th><th>إجراء</th></tr>
+          </thead>
+          <tbody id="admin-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/programs.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    let catalog = { brand: {}, programs: [] };
+    const esc = ABSite.escapeHtml;
+    const selEdit = document.getElementById("sel-edit");
+    const statusMsg = document.getElementById("status-msg");
+
+    function notify(txt, cls) {
+      statusMsg.innerHTML = `<div class="alert ${cls || "alert-ok"}">${esc(txt)}</div>`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function fillForm(p) {
+      document.getElementById("f-id").value = p ? p.id || "" : "";
+      document.getElementById("f-name").value = p ? p.name || "" : "";
+      document.getElementById("f-cat").value = p ? p.category || "" : "";
+      document.getElementById("f-ver").value = p ? p.version || "1.0.0" : "1.0.0";
+      document.getElementById("f-size").value = p ? p.size || "" : "";
+      document.getElementById("f-url").value = p ? p.download_url || "" : "";
+      document.getElementById("f-client-url").value = p ? p.client_download_url || "" : "";
+      document.getElementById("f-sha").value = p ? p.sha256 || "" : "";
+      document.getElementById("f-date").value = p ? p.release_date || "" : new Date().toISOString().slice(0, 10);
+      document.getElementById("f-accent").value = (p && p.accent) ? p.accent : "#0B7A75";
+      document.getElementById("f-summary").value = p ? p.summary || "" : "";
+      document.getElementById("f-desc").value = p ? p.description || "" : "";
+      document.getElementById("f-features").value = p ? (p.features || []).join("\n") : "";
+      document.getElementById("f-reqs").value = p ? (p.requirements || []).join("\n") : "Windows 10 / 11 (64-bit)\n4 Go RAM";
+      document.getElementById("f-changelog").value = p ? (p.changelog || []).join("\n") : "";
+    }
+
+    function renderAdmin() {
+      selEdit.innerHTML = `<option value="-1">+ إضافة برنامج جديد</option>`;
+      catalog.programs.forEach((p, idx) => {
+        selEdit.add(new Option(`${p.name} (v${p.version || "1.0"})`, String(idx)));
+      });
+      document.getElementById("admin-tbody").innerHTML = catalog.programs.map((p, idx) => `
+        <tr>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td><code dir="ltr">${esc(p.id)}</code></td>
+          <td>v${esc(p.version || "1.0")}</td>
+          <td>${ABSite.isReadyLink(p.download_url) ? `<span class="badge">رابط جاهز</span>` : `<span class="badge badge-amber">غير مضاف</span>`}</td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick="editRow(${idx})">تعديل</button>
+            <a class="btn btn-navy btn-sm" href="program.html?id=${encodeURIComponent(p.id)}" target="_blank">معاينة</a>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.editRow = function (idx) {
+      selEdit.value = String(idx);
+      fillForm(catalog.programs[idx]);
+      window.scrollTo({ top: 180, behavior: "smooth" });
+    };
+
+    selEdit.onchange = () => {
+      const idx = parseInt(selEdit.value, 10);
+      fillForm(idx >= 0 ? catalog.programs[idx] : null);
+    };
+
+    document.getElementById("prog-form").onsubmit = e => {
+      e.preventDefault();
+      const idx = parseInt(selEdit.value, 10);
+      const old = idx >= 0 ? catalog.programs[idx] : {};
+      const entry = {
+        id: document.getElementById("f-id").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-"),
+        name: document.getElementById("f-name").value.trim(),
+        category: document.getElementById("f-cat").value.trim() || "برامج مكتبية",
+        badge: old.badge || "",
+        version: document.getElementById("f-ver").value.trim() || "1.0.0",
+        release_date: document.getElementById("f-date").value || new Date().toISOString().slice(0, 10),
+        size: document.getElementById("f-size").value.trim(),
+        platform: old.platform || "Windows 10 / 11 (64-bit)",
+        icon: old.icon || "",
+        accent: document.getElementById("f-accent").value || "#0B7A75",
+        summary: document.getElementById("f-summary").value.trim(),
+        description: document.getElementById("f-desc").value.trim(),
+        download_url: document.getElementById("f-url").value.trim(),
+        client_download_url: document.getElementById("f-client-url").value.trim(),
+        sha256: document.getElementById("f-sha").value.trim(),
+        features: document.getElementById("f-features").value.split("\n").map(s => s.trim()).filter(Boolean),
+        requirements: document.getElementById("f-reqs").value.split("\n").map(s => s.trim()).filter(Boolean),
+        changelog: document.getElementById("f-changelog").value.split("\n").map(s => s.trim()).filter(Boolean),
+      };
+      if (idx >= 0) catalog.programs[idx] = entry;
+      else catalog.programs.push(entry);
+      ABSite.saveOverride(catalog);
+      renderAdmin();
+      fillForm(null);
+      notify(`تم حفظ «${entry.name}» في المعاينة المحلية! لا تنس تصدير programs.json عند النشر.`, "alert-ok");
+    };
+
+    document.getElementById("btn-del").onclick = () => {
+      const idx = parseInt(selEdit.value, 10);
+      if (idx < 0 || catalog.programs.length <= 1) {
+        notify("اختر برنامجاً للحذف (يجب أن يبقى برنامج واحد على الأقل).", "alert-warn");
+        return;
+      }
+      const name = catalog.programs[idx].name;
+      catalog.programs.splice(idx, 1);
+      ABSite.saveOverride(catalog);
+      renderAdmin();
+      fillForm(null);
+      notify(`تم حذف «${name}» من المعاينة المحلية.`, "alert-warn");
+    };
+
+    function triggerDownload(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    window.exportJson = () => {
+      triggerDownload("programs.json", JSON.stringify(catalog, null, 2), "application/json;charset=utf-8");
+      notify("تم تنزيل programs.json — ضعه داخل مجلد data/ في مستودع الموقع لتحديثه للجميع مجاناً.", "alert-ok");
+    };
+
+    window.exportJs = () => {
+      const txt = "window.AB_DEFAULT_CATALOG = " + JSON.stringify(catalog, null, 2) + ";\n";
+      triggerDownload("programs.js", txt, "application/javascript;charset=utf-8");
+      notify("تم تنزيل programs.js — ضعه داخل مجلد data/ لدعم التشغيل المباشر بدون إنترنت.", "alert-ok");
+    };
+
+    window.resetDefaults = () => {
+      ABSite.clearOverride();
+      location.reload();
+    };
+
+    ABSite.loadCatalog().then(data => {
+      catalog = data;
+      ABSite.renderFooter(catalog.brand);
+      renderAdmin();
+      fillForm(null);
+    });
+  </script>
+</body>
+</html>

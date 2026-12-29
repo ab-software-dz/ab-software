@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AB SOFTWARE — برامج مكتبية احترافية قابلة للتحميل</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AB</span>
+        <span>AB SOFTWARE</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">الرئيسية</a>
+        <a href="programs.html">قائمة البرامج</a>
+        <a href="about.html">المطور والاتصال</a>
+        <a href="admin.html" class="nav-admin">لوحة الإدارة</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-kicker">حلول Windows مكتبية · تعمل دون إنترنت</span>
+        <h1>برامج عملية وموثوقة جاهزة للتحميل المباشر</h1>
+        <p id="hero-bio">اكتشف البرامج التي طوّرتها لتسهيل عمل العيادات والشركات والمحاسبين، مع صفحات تعريف مفصّلة وروابط تحميل مباشرة وتحديثات مستمرة.</p>
+        <div class="hero-actions">
+          <a href="programs.html" class="btn btn-primary">تصفّح جميع البرامج</a>
+          <a href="about.html" class="btn btn-ghost-light">تواصل مع المطور</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="stat-grid">
+          <div class="stat-box"><strong id="stat-count">4</strong><span>برامج متوفرة</span></div>
+          <div class="stat-box"><strong>100%</strong><span>تعمل دون إنترنت</span></div>
+          <div class="stat-box"><strong>Win 64</strong><span>تثبيت مستقل</span></div>
+          <div class="stat-box"><strong>مجاني</strong><span>استضافة 0 دج</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">أبرز البرامج</h2>
+        <p class="section-sub">اضغط على أي برنامج لعرض صفحته المستقلة، مميزاته، متطلبات التشغيل، وزر التحميل.</p>
+      </div>
+      <a href="programs.html" class="btn btn-outline btn-sm">عرض القائمة الكاملة ←</a>
+    </div>
+    <div class="cards-grid" id="featured-grid"></div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/programs.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    ABSite.loadCatalog().then(data => {
+      ABSite.renderFooter(data.brand);
+      if (data.brand && data.brand.bio) {
+        document.getElementById("hero-bio").textContent = data.brand.bio;
+      }
+      const list = data.programs || [];
+      document.getElementById("stat-count").textContent = list.length;
+      document.getElementById("featured-grid").innerHTML = list.map(ABSite.renderProgramCard).join("");
+    });
+  </script>
+</body>
+</html>

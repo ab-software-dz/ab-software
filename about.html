@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المطور ووسائل الاتصال — AB SOFTWARE</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AB</span>
+        <span>AB SOFTWARE</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="programs.html">قائمة البرامج</a>
+        <a href="about.html" class="active">المطور والاتصال</a>
+        <a href="admin.html" class="nav-admin">لوحة الإدارة</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">عن المطور ووسائل الاتصال</h1>
+        <p class="section-sub">للدعم الفني، طلب التفعيل، اقتراح ميزة جديدة، أو تصميم برنامج مخصّص لنشاطك.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="prog-head">
+          <div class="prog-icon" style="background:linear-gradient(135deg,#12C7C5,#071B33);">AB</div>
+          <div>
+            <h2 class="prog-title" id="dev-name">Ala Eddine Bensekhria</h2>
+            <div class="prog-meta"><span class="badge" id="brand-name">AB SOFTWARE</span></div>
+          </div>
+        </div>
+        <p id="dev-bio" style="color:var(--ink);margin:8px 0 0;"></p>
+      </div>
+
+      <div class="card" id="contact-card">
+        <h2 style="margin:0 0 14px;font-size:1.2rem;color:var(--navy);">قنوات التواصل المباشر</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;" id="contact-links"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/programs.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    ABSite.loadCatalog().then(data => {
+      const b = data.brand || {};
+      const esc = ABSite.escapeHtml;
+      ABSite.renderFooter(b);
+      document.getElementById("dev-name").textContent = `${b.developer_ar || ""} (${b.developer || ""})`;
+      document.getElementById("brand-name").textContent = b.name || "AB SOFTWARE";
+      document.getElementById("dev-bio").textContent = b.bio || "";
+      document.getElementById("contact-links").innerHTML = `
+        <a class="btn btn-teal" href="https://wa.me/${esc(b.whatsapp || "")}" target="_blank" rel="noopener">واتساب مباشر (${esc(b.phone || "")})</a>
+        <a class="btn btn-navy" href="mailto:${esc(b.email || "")}">البريد الإلكتروني: ${esc(b.email || "")}</a>
+        <a class="btn btn-outline" href="tel:${esc((b.phone || "").replace(/\s+/g, ""))}">اتصال هاتفي: ${esc(b.phone || "")}</a>
+      `;
+    });
+  </script>
+</body>
+</html>

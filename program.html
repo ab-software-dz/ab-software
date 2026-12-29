@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تفاصيل البرنامج — AB SOFTWARE</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AB</span>
+        <span>AB SOFTWARE</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="programs.html" class="active">قائمة البرامج</a>
+        <a href="about.html">المطور والاتصال</a>
+        <a href="admin.html" class="nav-admin">لوحة الإدارة</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="detail-root"></div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/programs.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const id = params.get("id");
+    const root = document.getElementById("detail-root");
+    const esc = ABSite.escapeHtml;
+
+    ABSite.loadCatalog().then(data => {
+      const brand = data.brand || {};
+      ABSite.renderFooter(brand);
+      const list = data.programs || [];
+      const p = list.find(x => x.id === id) || list[0];
+      if (!p) {
+        root.innerHTML = `<main class="container section"><div class="card"><h1>البرنامج غير موجود</h1><a href="programs.html" class="btn btn-teal">العودة إلى القائمة</a></div></main>`;
+        return;
+      }
+      document.title = `${p.name} — ${brand.name || "AB SOFTWARE"}`;
+      const hasMain = ABSite.isReadyLink(p.download_url);
+      const hasClient = ABSite.isReadyLink(p.client_download_url);
+      const feats = (p.features || []).map(f => `<li>${esc(f)}</li>`).join("");
+      const reqs = (p.requirements || []).map(r => `<li>${esc(r)}</li>`).join("");
+      const notes = (p.changelog || []).map(c => `<li style="padding:7px 0;border-bottom:1px solid #EDF2F7;">${esc(c)}</li>`).join("");
+
+      root.innerHTML = `
+        <section class="detail-hero">
+          <div class="container detail-hero-inner">
+            <div style="display:flex;align-items:center;gap:18px;flex:1;min-width:260px;">
+              ${ABSite.renderIcon(p, "detail-icon")}
+              <div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                  <span class="badge" style="background:rgba(18,199,197,0.2);color:#8AF3F1;border-color:rgba(18,199,197,0.4);">${esc(p.category || "")}</span>
+                  <span class="badge" style="background:rgba(255,255,255,0.12);color:#FFF;border-color:rgba(255,255,255,0.25);">v${esc(p.version || "1.0")}</span>
+                </div>
+                <h1 style="margin:0;font-size:clamp(1.6rem,4vw,2.4rem);">${esc(p.name)}</h1>
+                <p style="margin:6px 0 0;color:#C7D7E8;max-width:650px;">${esc(p.summary || "")}</p>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;min-width:220px;">
+              ${hasMain
+                ? `<a class="btn btn-primary" href="${esc(p.download_url)}" target="_blank" rel="noopener">↓ تحميل البرنامج (Windows)</a>`
+                : `<a class="btn btn-primary" href="https://wa.me/${esc(brand.whatsapp || "")}?text=${encodeURIComponent("مرحباً، أرغب في تحميل برنامج " + p.name)}" target="_blank" rel="noopener">اطلب نسخة التحميل عبر واتساب</a>`
+              }
+              <a class="btn btn-ghost-light btn-sm" href="programs.html">← العودة للقائمة</a>
+            </div>
+          </div>
+        </section>
+
+        <main class="container section">
+          <div class="detail-grid">
+            <div>
+              <div class="card" style="margin-bottom:20px;">
+                <h2 class="section-title" style="font-size:1.3rem;margin-bottom:10px;">نبذة عن البرنامج</h2>
+                <p style="margin:0;color:var(--ink);font-size:0.99rem;">${esc(p.description || p.summary || "")}</p>
+              </div>
+
+              ${feats ? `
+              <div class="card" style="margin-bottom:20px;">
+                <h2 class="section-title" style="font-size:1.3rem;margin-bottom:10px;">المميزات الرئيسية</h2>
+                <ul class="check-list">${feats}</ul>
+              </div>` : ""}
+
+              ${notes ? `
+              <div class="card">
+                <h2 class="section-title" style="font-size:1.3rem;margin-bottom:10px;">سجل التحديثات والإصدارات</h2>
+                <ul style="list-style:none;padding:0;margin:0;font-size:0.93rem;">${notes}</ul>
+              </div>` : ""}
+            </div>
+
+            <aside id="download">
+              <div class="card" style="margin-bottom:20px;border-top:4px solid var(--teal-bright);">
+                <h2 style="margin:0 0 12px;font-size:1.2rem;color:var(--navy);">بطاقة التحميل</h2>
+                <table class="data-table" style="margin-bottom:14px;">
+                  <tr><th>الإصدار</th><td><strong>v${esc(p.version || "1.0")}</strong></td></tr>
+                  <tr><th>تاريخ الإصدار</th><td>${esc(p.release_date || "—")}</td></tr>
+                  <tr><th>الحجم</th><td>${esc(p.size || "—")}</td></tr>
+                  <tr><th>النظام</th><td>${esc(p.platform || "Windows")}</td></tr>
+                </table>
+
+                ${hasMain
+                  ? `<a class="btn btn-teal" style="width:100%;margin-bottom:8px;" href="${esc(p.download_url)}" target="_blank" rel="noopener">↓ تحميل النسخة الرئيسية</a>`
+                  : `<div class="alert alert-warn" style="margin-bottom:10px;">رابط التحميل المباشر قيد الإضافة من <a href="admin.html">لوحة الإدارة</a>.</div>
+                     <a class="btn btn-teal" style="width:100%;margin-bottom:8px;" href="https://wa.me/${esc(brand.whatsapp || "")}?text=${encodeURIComponent("مرحباً، أريد رابط تحميل برنامج " + p.name)}" target="_blank" rel="noopener">استلام الرابط عبر واتساب</a>`
+                }
+
+                ${hasClient
+                  ? `<a class="btn btn-outline btn-sm" style="width:100%;margin-bottom:8px;" href="${esc(p.client_download_url)}" target="_blank" rel="noopener">↓ تحميل نسخة الجهاز الفرعي (Client)</a>`
+                  : ""
+                }
+
+                ${p.sha256 ? `<div style="font-size:0.78rem;color:var(--muted);word-break:break-all;margin-top:8px;"><strong>SHA-256:</strong><br><code dir="ltr">${esc(p.sha256)}</code></div>` : ""}
+              </div>
+
+              ${reqs ? `
+              <div class="card">
+                <h3 style="margin:0 0 10px;font-size:1.08rem;color:var(--navy);">متطلبات التشغيل</h3>
+                <ul class="check-list" style="font-size:0.88rem;">${reqs}</ul>
+              </div>` : ""}
+            </aside>
+          </div>
+        </main>
+      `;
+    });
+  </script>
+</body>
+</html>
