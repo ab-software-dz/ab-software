@@ -1,8 +1,5 @@
-/* Shared loader & UI helpers for AB SOFTWARE free static site.
- * Works both online (GitHub Pages / Cloudflare Pages -> fetches data/programs.json)
- * AND offline via file:// (falls back cleanly to window.AB_DEFAULT_CATALOG in data/programs.js).
- * Changes made in admin.html are previewed live via localStorage and exported as programs.json.
- */
+
+/* AB SOFTWARE - Shared loader & UI helpers */
 (function () {
   "use strict";
 
@@ -30,18 +27,27 @@
 
   async function loadCatalog(opts) {
     const ignoreOverride = opts && opts.ignoreOverride;
+
     if (!ignoreOverride) {
       const ov = getOverride();
       if (ov) return ov;
     }
+
     try {
-      const res = await fetch("data/programs.json", { cache: "no-store" });
+      const res = await fetch("data/programs.json", {
+        cache: "no-store"
+      });
       if (res.ok) return await res.json();
-    } catch {
-      // Expected when opened directly via file:// — fall back to embedded JS catalog
+    } catch {}
+
+    if (window.AB_DEFAULT_CATALOG) {
+      return window.AB_DEFAULT_CATALOG;
     }
-    if (window.AB_DEFAULT_CATALOG) return window.AB_DEFAULT_CATALOG;
-    return { brand: { name: "AB SOFTWARE" }, programs: [] };
+
+    return {
+      brand: { name: "AB SOFTWARE" },
+      programs: []
+    };
   }
 
   function saveOverride(data) {
@@ -59,9 +65,11 @@
       .map(w => w[0] || "")
       .join("")
       .toUpperCase();
+
     if (p.icon) {
       return `<div class="${cls}" style="background:${escapeHtml(p.accent || "#071B33")}"><img src="${escapeHtml(p.icon)}" alt="${escapeHtml(p.name)}"></div>`;
     }
+
     return `<div class="${cls}" style="background:linear-gradient(135deg, ${escapeHtml(p.accent || "#0B7A75")}, #071B33)">${escapeHtml(initials)}</div>`;
   }
 
@@ -70,7 +78,9 @@
   }
 
   function renderProgramCard(p) {
-    const hasLink = isReadyLink(p.download_url);
+    const hasServer = isReadyLink(p.download_url);
+    const hasClient = isReadyLink(p.client_download_url);
+
     return `
       <article class="card hoverable">
         <div class="prog-head">
@@ -83,18 +93,41 @@
             </div>
           </div>
         </div>
+
         <p class="prog-summary">${escapeHtml(p.summary || "")}</p>
+
         <div class="prog-specs">
           <span>الإصدار: <strong>v${escapeHtml(p.version || "1.0")}</strong></span>
           <span>الحجم: <strong>${escapeHtml(p.size || "—")}</strong></span>
         </div>
+
         <div class="prog-actions">
-          <a class="btn btn-navy btn-sm" href="program.html?id=${encodeURIComponent(p.id)}">التفاصيل والتحميل</a>
-          ${hasLink
-            ? `<a class="btn btn-teal btn-sm" href="${escapeHtml(p.download_url)}" target="_blank" rel="noopener">↓ تحميل</a>`
-            : `<a class="btn btn-outline btn-sm" href="program.html?id=${encodeURIComponent(p.id)}#download">معلومات الإصدار</a>`
-          }
+          <a class="btn btn-navy btn-sm"
+             href="program.html?id=${encodeURIComponent(p.id)}">
+             التفاصيل
+          </a>
+
+          ${hasServer ? `
+            <a class="btn btn-teal btn-sm"
+               href="${escapeHtml(p.download_url)}">
+               ↓ تحميل Server
+            </a>` : ""}
+
+          ${hasClient ? `
+            <a class="btn btn-teal btn-sm"
+               href="${escapeHtml(p.client_download_url)}">
+               ↓ تحميل Client
+            </a>` : ""}
         </div>
+
+        ${p.id === "orthocare-dz" ? `
+          <div class="prog-actions">
+            <a class="btn btn-outline btn-sm"
+               href="https://wa.me/213657643018"
+               target="_blank" rel="noopener">
+               طلب المساعدة عبر واتساب
+            </a>
+          </div>` : ""}
       </article>
     `;
   }
@@ -102,13 +135,17 @@
   function renderFooter(brand) {
     const el = document.getElementById("site-footer");
     if (!el || !brand) return;
+
     el.innerHTML = `
       <div class="container">
         <div class="footer-grid">
           <div>
             <h4>${escapeHtml(brand.name)}</h4>
-            <p style="margin:0;font-size:0.9rem;color:#B5C8DC;">${escapeHtml(brand.tagline || "")}</p>
+            <p style="margin:0;font-size:0.9rem;color:#B5C8DC;">
+              ${escapeHtml(brand.tagline || "")}
+            </p>
           </div>
+
           <div>
             <h4>روابط سريعة</h4>
             <a href="index.html">الصفحة الرئيسية</a>
@@ -116,13 +153,22 @@
             <a href="about.html">المطور والاتصال</a>
             <a href="admin.html">لوحة الإدارة (إضافة/تحديث)</a>
           </div>
+
           <div>
             <h4>التواصل المباشر</h4>
-            <a href="https://wa.me/${escapeHtml(brand.whatsapp || "")}" target="_blank" rel="noopener">واتساب: ${escapeHtml(brand.phone || "")}</a>
-            <a href="mailto:${escapeHtml(brand.email || "")}">${escapeHtml(brand.email || "")}</a>
+            <a href="https://wa.me/${escapeHtml(brand.whatsapp || "")}"
+               target="_blank" rel="noopener">
+               واتساب: ${escapeHtml(brand.phone || "")}
+            </a>
+            <a href="mailto:${escapeHtml(brand.email || "")}">
+              ${escapeHtml(brand.email || "")}
+            </a>
           </div>
         </div>
-        <div class="footer-bottom">${escapeHtml(brand.copyright || "© 2026 AB SOFTWARE")}</div>
+
+        <div class="footer-bottom">
+          ${escapeHtml(brand.copyright || "© 2026 AB SOFTWARE")}
+        </div>
       </div>
     `;
   }
@@ -136,6 +182,7 @@
     renderIcon,
     isReadyLink,
     renderProgramCard,
-    renderFooter,
+    renderFooter
   };
+
 })();
